@@ -6,11 +6,13 @@ export const API_URL =
 
 const api = axios.create({ baseURL: API_URL })
 
-// Inyecta el token JWT en cada petición.
+// Inyecta el token JWT en cada petición, EXCEPTO en las rutas de autenticación
+// (login/register/refresh): enviar un token viejo/expirado ahí provoca 403.
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
+    const esAuth = (config.url || '').startsWith('/auth')
     const token = localStorage.getItem('token')
-    if (token) {
+    if (token && !esAuth) {
       config.headers = config.headers || {}
       config.headers.Authorization = `Bearer ${token}`
     }
